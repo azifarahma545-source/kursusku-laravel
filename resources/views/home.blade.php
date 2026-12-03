@@ -4,6 +4,13 @@
 
 @section('content')
 
+{{-- NOTIFIKASI PENDAFTARAN --}}
+@if (session('success'))
+    <div class="alert alert-success mt-3">
+        {{ session('success') }}
+    </div>
+@endif
+
 {{-- HERO --}}
 <section class="hero-card mt-3">
     <div class="row align-items-center g-4">
@@ -24,14 +31,13 @@
                     dan daftarkan dirimu dengan mudah.
                 </p>
 
-                <a href="{{ route('enrollments.create') }}"
+                <a href="{{ route('public.enrollments.create') }}"
                    class="btn btn-pink mt-3">
-                    Mulai Pendaftaran &nbsp; →
+                    Mulai Pendaftaran →
                 </a>
 
                 <div class="mt-4 text-secondary">
-                    💗 Belajar &nbsp; • &nbsp; 🌷 Berkembang
-                    &nbsp; • &nbsp; ✨ Berprestasi
+                    💗 Belajar • 🌷 Berkembang • ✨ Berprestasi
                 </div>
             </div>
         </div>
@@ -59,7 +65,7 @@
             <div class="feature-card text-center">
                 <div class="feature-icon">📚</div>
                 <h3 class="h2 fw-bold">{{ $totalCourses }}</h3>
-                <p class="mb-0">Total Kursus</p>
+                <p>Total Kursus</p>
             </div>
         </div>
 
@@ -67,7 +73,7 @@
             <div class="feature-card text-center">
                 <div class="feature-icon">🌸</div>
                 <h3 class="h2 fw-bold">{{ $openCourses }}</h3>
-                <p class="mb-0">Kursus Open</p>
+                <p>Kursus Open</p>
             </div>
         </div>
 
@@ -75,7 +81,7 @@
             <div class="feature-card text-center">
                 <div class="feature-icon">👩‍🎓</div>
                 <h3 class="h2 fw-bold">{{ $totalParticipants }}</h3>
-                <p class="mb-0">Total Participant</p>
+                <p>Total Participant</p>
             </div>
         </div>
 
@@ -83,7 +89,68 @@
             <div class="feature-card text-center">
                 <div class="feature-icon">📝</div>
                 <h3 class="h2 fw-bold">{{ $totalEnrollments }}</h3>
-                <p class="mb-0">Total Enrollment</p>
+                <p>Total Enrollment</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+{{-- MENU AKSES CEPAT --}}
+<section class="py-5" id="akses-cepat">
+    <div class="text-center mb-4">
+        <span class="pink-label">MENU AKSES CEPAT</span>
+        <h2 class="fw-bold mt-3">Kelola KursusKu</h2>
+        <p class="text-secondary">
+            Semua fitur utama dapat diakses langsung dari halaman Beranda.
+        </p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-3 col-md-6">
+            <div class="feature-card text-center h-100">
+                <div class="feature-icon">➕</div>
+                <h3 class="h5 fw-bold">Tambah Kursus</h3>
+                <p>Tambahkan data kursus baru ke dalam sistem.</p>
+                <a href="{{ route('courses.create') }}"
+                   class="btn btn-pink w-100">
+                    Tambah Kursus
+                </a>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="feature-card text-center h-100">
+                <div class="feature-icon">📚</div>
+                <h3 class="h5 fw-bold">Daftar Kursus</h3>
+                <p>Lihat, cari, edit, dan kelola data kursus.</p>
+                <a href="{{ route('courses.index') }}"
+                   class="btn btn-pink w-100">
+                    Lihat Kursus
+                </a>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="feature-card text-center h-100">
+                <div class="feature-icon">👩‍🎓</div>
+                <h3 class="h5 fw-bold">Data Pendaftaran</h3>
+                <p>Periksa daftar peserta yang sudah mendaftar.</p>
+                <a href="{{ route('enrollments.index') }}"
+                   class="btn btn-pink w-100">
+                    Lihat Pendaftaran
+                </a>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="feature-card text-center h-100">
+                <div class="feature-icon">📝</div>
+                <h3 class="h5 fw-bold">Pendaftaran Publik</h3>
+                <p>Daftarkan diri tanpa perlu login.</p>
+                <a href="{{ route('public.enrollments.create') }}"
+                   class="btn btn-pink w-100">
+                    Daftar Sekarang
+                </a>
             </div>
         </div>
     </div>
@@ -116,8 +183,8 @@
                 <div class="feature-icon">📝</div>
                 <h3>Pendaftaran Mudah</h3>
                 <p>
-                    Isi nama, email, dan pilih kursus yang ingin
-                    kamu pelajari melalui formulir sederhana.
+                    Isi nama, email, nomor HP, foto, dan pilih kursus
+                    melalui formulir sederhana.
                 </p>
             </div>
         </div>
@@ -125,10 +192,10 @@
         <div class="col-md-4">
             <div class="feature-card">
                 <div class="feature-icon">🌸</div>
-                <h3>Cek Kursi Kursus</h3>
+                <h3>Kursus Terbuka</h3>
                 <p>
-                    Lihat informasi ketersediaan kursi setelah
-                    memilih kursus yang kamu inginkan.
+                    Pilih kursus yang masih berstatus open untuk
+                    melakukan pendaftaran.
                 </p>
             </div>
         </div>
@@ -174,29 +241,23 @@
             <div class="feature-card">
                 <div class="feature-icon">1️⃣</div>
                 <h3>Pilih Kursus</h3>
-                <p>
-                    Buka halaman Pendaftaran, lalu pilih kursus yang kamu minati.
-                </p>
+                <p>Buka halaman pendaftaran dan pilih kursus.</p>
             </div>
         </div>
 
         <div class="col-md-4">
             <div class="feature-card">
                 <div class="feature-icon">2️⃣</div>
-                <h3>Cek Kursi</h3>
-                <p>
-                    Sisa kursi tampil otomatis tanpa reload halaman.
-                </p>
+                <h3>Isi Data Diri</h3>
+                <p>Masukkan nama, email, nomor HP, dan foto.</p>
             </div>
         </div>
 
         <div class="col-md-4">
             <div class="feature-card">
                 <div class="feature-icon">3️⃣</div>
-                <h3>Isi Formulir</h3>
-                <p>
-                    Isi nama dan email, lalu klik Kirim Pendaftaran.
-                </p>
+                <h3>Kirim Pendaftaran</h3>
+                <p>Kirim formulir dan tunggu konfirmasi berhasil.</p>
             </div>
         </div>
     </div>

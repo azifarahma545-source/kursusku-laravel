@@ -1,119 +1,148 @@
 @extends('layouts.app')
 
-@section('title', 'Daftar Kursus')
+@section('title', 'Data Kursus')
 
 @section('content')
 <div class="container py-4">
+
+    {{-- HEADER --}}
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h1 class="h3 mb-1">Daftar Kursus</h1>
-            <p class="text-muted mb-0">Kelola data kursus KursusKu.</p>
+            <span class="badge rounded-pill px-3 py-2 mb-2"
+                  style="background:#fce7f3;color:#be185d;">
+                🌸 KURSUSKU
+            </span>
+
+            <h1 class="h3 fw-bold mb-1">Data Kursus</h1>
+            <p class="text-muted mb-0">
+                Kelola informasi dan program kursus.
+            </p>
         </div>
 
-        <a href="{{ route('courses.create') }}" class="btn btn-primary">
+        <a href="{{ route('courses.create') }}"
+           class="btn text-white"
+           style="background:#db2777;">
             + Tambah Kursus
         </a>
     </div>
 
-    @if (session('success'))
+    {{-- NOTIFIKASI --}}
+    @if(session('success'))
         <div class="alert alert-success">
             {{ session('success') }}
         </div>
     @endif
 
-    {{-- Form Search dan Filter --}}
-    <form method="GET" action="{{ route('courses.index') }}" class="row g-2 mb-3">
-        <div class="col-md-6">
-            <input
-                type="search"
-                name="q"
-                value="{{ $search }}"
-                class="form-control"
-                placeholder="Cari kode atau nama kursus"
-            >
+    {{-- TABEL KURSUS --}}
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-header border-0 py-3"
+             style="background:#fdf2f8;">
+            <h5 class="mb-0 fw-bold" style="color:#be185d;">
+                Daftar Program Kursus
+            </h5>
         </div>
 
-        <div class="col-md-3">
-            <select name="status" class="form-select">
-                <option value="">Semua status</option>
-                <option value="open" @selected($status === 'open')>Open</option>
-                <option value="closed" @selected($status === 'closed')>Closed</option>
-                <option value="draft" @selected($status === 'draft')>Draft</option>
-            </select>
-        </div>
-
-        <div class="col-md-3 d-flex gap-2">
-            <button type="submit" class="btn btn-primary">Cari</button>
-            <a href="{{ route('courses.index') }}" class="btn btn-outline-secondary">
-                Reset
-            </a>
-        </div>
-    </form>
-
-    {{-- Tabel Course --}}
-    <div class="card shadow-sm">
         <div class="table-responsive">
-            <table class="table table-striped table-hover mb-0">
-                <thead>
+            <table class="table table-hover align-middle mb-0">
+
+                <thead style="background:#fff7fb;">
                     <tr>
                         <th>No.</th>
                         <th>Kode</th>
                         <th>Nama Kursus</th>
                         <th>Biaya</th>
                         <th>Kuota</th>
+                        <th>Tanggal Mulai</th>
                         <th>Status</th>
                         <th>Aksi</th>
                     </tr>
                 </thead>
 
                 <tbody>
-                    @forelse ($courses as $course)
+                    @forelse($courses as $course)
                         <tr>
-                            <td>{{ $courses->firstItem() + $loop->index }}</td>
-                            <td>{{ $course->code }}</td>
-                            <td>{{ $course->name }}</td>
-                            <td>Rp{{ number_format($course->fee, 0, ',', '.') }}</td>
-                            <td>{{ $course->quota }}</td>
-                            <td>{{ $course->status }}</td>
+                            <td>{{ $loop->iteration }}</td>
+
                             <td>
-                                <a href="{{ route('courses.show', $course) }}"
-                                   class="btn btn-sm btn-info">
-                                    Detail
-                                </a>
+                                <span class="fw-semibold">
+                                    {{ $course->code }}
+                                </span>
+                            </td>
 
-                                <a href="{{ route('courses.edit', $course) }}"
-                                   class="btn btn-sm btn-warning">
-                                    Edit
-                                </a>
+                            <td>
+                                <strong>{{ $course->name }}</strong>
+                                <div class="small text-muted">
+                                    {{ $course->description }}
+                                </div>
+                            </td>
 
-                                <form action="{{ route('courses.destroy', $course) }}"
-                                      method="POST"
-                                      class="d-inline"
-                                      onsubmit="return confirm('Yakin ingin menghapus kursus ini?')">
-                                    @csrf
-                                    @method('DELETE')
+                            <td>
+                                Rp{{ number_format($course->fee, 0, ',', '.') }}
+                            </td>
 
-                                    <button type="submit" class="btn btn-sm btn-danger">
-                                        Hapus
-                                    </button>
-                                </form>
+                            <td>{{ $course->quota }}</td>
+
+                            <td>
+                                {{ $course->start_date
+                                    ? $course->start_date->format('d-m-Y')
+                                    : '-' }}
+                            </td>
+
+                            <td>
+                                @if($course->status === 'open')
+                                    <span class="badge rounded-pill"
+                                          style="background:#dcfce7;color:#166534;">
+                                        Dibuka
+                                    </span>
+                                @else
+                                    <span class="badge rounded-pill"
+                                          style="background:#fee2e2;color:#991b1b;">
+                                        Ditutup
+                                    </span>
+                                @endif
+                            </td>
+
+                            <td>
+                                <div class="d-flex gap-2">
+
+                                    {{-- EDIT: ADMIN DAN OPERATOR --}}
+                                    <a href="{{ route('courses.edit', $course->id) }}"
+                                       class="btn btn-sm btn-warning">
+                                        Edit
+                                    </a>
+
+                                    {{-- HAPUS: KHUSUS ADMIN --}}
+                                    @if(auth()->check() && auth()->user()->role === 'admin')
+                                        <form action="{{ route('courses.destroy', $course->id) }}"
+                                              method="POST"
+                                              onsubmit="return confirm('Yakin ingin menghapus kursus ini?')">
+                                            @csrf
+                                            @method('DELETE')
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-danger">
+                                                Hapus
+                                            </button>
+                                        </form>
+                                    @endif
+
+                                </div>
                             </td>
                         </tr>
+
                     @empty
                         <tr>
-                            <td colspan="7" class="text-center text-muted py-4">
-                                Tidak ada kursus yang sesuai pencarian/filter.
+                            <td colspan="8"
+                                class="text-center text-muted py-5">
+                                Belum ada data kursus.
                             </td>
                         </tr>
                     @endforelse
                 </tbody>
+
             </table>
         </div>
     </div>
 
-    {{-- Pagination --}}
-    <div class="mt-3">
-        {{ $courses->links() }}
-    </div>
 </div>
 @endsection

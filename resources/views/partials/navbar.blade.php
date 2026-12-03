@@ -18,30 +18,35 @@
 
         <div class="collapse navbar-collapse" id="navbarMenu">
             <div class="navbar-nav ms-auto align-items-lg-center">
-                <a class="nav-link" href="{{ route('home') }}">
-                    Beranda
-                </a>
+                <a class="nav-link" href="{{ route('home') }}">Beranda</a>
 
-                <a class="nav-link" href="{{ route('home') }}#keunggulan">
-                    Keunggulan
-                </a>
+                <a class="nav-link" href="{{ route('home') }}#keunggulan">Keunggulan</a>
 
-                <a class="nav-link" href="{{ route('home') }}#kursus">
-                    Kursus
-                </a>
+                <a class="nav-link" href="{{ route('home') }}#kursus">Kursus</a>
 
-                <a class="nav-link" href="{{ route('home') }}#cara-daftar">
-                    Cara Daftar
-                </a>
+                <a class="nav-link" href="{{ route('home') }}#cara-daftar">Cara Daftar</a>
 
-                <a class="nav-link" href="{{ route('enrollments.create') }}">
-                    Pendaftaran
-                </a>
+                <a class="nav-link" href="{{ route('enrollments.create') }}">Pendaftaran</a>
 
-                <a
-                    class="btn btn-pink ms-lg-3 mt-2 mt-lg-0"
-                    href="{{ route('enrollments.create') }}"
-                >
+                <a class="nav-link" href="{{ route('profile') }}">Profil</a>
+
+                @guest
+                    <a class="btn btn-outline-pink ms-lg-2 mt-2 mt-lg-0"
+                       href="{{ route('login') }}">
+                        Masuk
+                    </a>
+                @else
+                    <form action="{{ route('logout') }}" method="POST"
+                          class="ms-lg-2 mt-2 mt-lg-0">
+                        @csrf
+                        <button type="submit" class="btn btn-outline-pink">
+                            Keluar
+                        </button>
+                    </form>
+                @endguest
+
+                <a class="btn btn-pink ms-lg-2 mt-2 mt-lg-0"
+                   href="{{ route('enrollments.create') }}">
                     Daftar Sekarang ♡
                 </a>
             </div>
