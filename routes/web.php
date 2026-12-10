@@ -41,10 +41,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
 
-    // Audit Log khusus Admin
+    // Audit Log - Admin dan Operator
+Route::middleware(['auth', 'role:admin,operator'])->group(function () {
     Route::get('/audit-logs', [AuditLogController::class, 'index'])
-        ->middleware('role:admin')
         ->name('audit-logs.index');
+});
 
     // CRUD Participant khusus Admin
     Route::middleware('role:admin')->group(function () {

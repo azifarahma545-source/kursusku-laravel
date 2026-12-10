@@ -5,6 +5,7 @@
 @section('content')
 <div class="container py-5">
 
+    {{-- Header Dashboard --}}
     <div class="mb-4">
         <h2 class="fw-bold">Dashboard ♡</h2>
         <p class="text-muted">
@@ -55,7 +56,7 @@
             </div>
         </div>
 
-        {{-- 3 KPI tambahan --}}
+        {{-- KPI Tambahan --}}
         <div class="col-md-6 col-lg-4">
             <div class="card border-0 shadow-sm rounded-4 h-100">
                 <div class="card-body">
@@ -111,32 +112,54 @@
 
     </div>
 
-    {{-- Menu pengguna --}}
+    {{-- Menu Pengguna --}}
     <div class="card border-0 shadow-sm rounded-4 mb-4">
         <div class="card-body p-4">
-            <h5 class="fw-bold mb-3">Menu Pengguna</h5>
+            <h5 class="fw-bold mb-3">Menu Pengguna ♡</h5>
 
             <div class="d-flex flex-wrap gap-2">
-                <a href="{{ route('profile') }}" class="btn btn-primary">
-                    Profile Saya
+
+                <a href="{{ route('profile') }}"
+                   class="btn btn-primary">
+                    Profil Saya
                 </a>
 
-                <a href="{{ route('courses.index') }}" class="btn btn-outline-primary">
-                    Daftar Kursus
+                <a href="{{ route('courses.index') }}"
+                   class="btn btn-outline-primary">
+                    ♡ KursusKu Course
                 </a>
 
-                <a href="{{ route('enrollments.index') }}" class="btn btn-outline-primary">
+                <a href="{{ route('enrollments.index') }}"
+                   class="btn btn-outline-primary">
                     Data Pendaftaran
                 </a>
 
-                <a href="{{ route('home') }}" class="btn btn-outline-secondary">
+                <a href="{{ route('home') }}"
+                   class="btn btn-outline-secondary">
                     Beranda
                 </a>
+
+                {{-- Khusus Admin --}}
+                @if(auth()->user()->role === 'admin')
+                    <a href="{{ route('participants.index') }}"
+                       class="btn btn-outline-primary">
+                        Data Peserta
+                    </a>
+                @endif
+
+                {{-- Admin dan Operator --}}
+                @if(in_array(auth()->user()->role, ['admin', 'operator']))
+                    <a href="{{ route('audit-logs.index') }}"
+                       class="btn btn-outline-primary">
+                        📋 Audit Log
+                    </a>
+                @endif
+
             </div>
         </div>
     </div>
 
-    {{-- Informasi akun --}}
+    {{-- Informasi Akun --}}
     <div class="card border-0 shadow-sm rounded-4">
         <div class="card-body p-4">
             <h5 class="fw-bold">Informasi Akun</h5>

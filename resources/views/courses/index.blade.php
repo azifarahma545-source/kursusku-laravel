@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
-@section('title', 'Data Kursus')
+@section('title', 'Data Kursus - KursusKu')
 
 @section('content')
 <div class="container py-4">
 
     {{-- HEADER --}}
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
         <div>
             <span class="badge rounded-pill px-3 py-2 mb-2"
                   style="background:#fce7f3;color:#be185d;">
@@ -15,26 +15,34 @@
 
             <h1 class="h3 fw-bold mb-1">Data Kursus</h1>
             <p class="text-muted mb-0">
-                Kelola informasi dan program kursus.
+                Kelola informasi dan program kursus KursusKu.
             </p>
         </div>
 
-        <a href="{{ route('courses.create') }}"
-           class="btn text-white"
-           style="background:#db2777;">
-            + Tambah Kursus
-        </a>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('dashboard') }}"
+               class="btn btn-outline-secondary">
+                ← Kembali ke Dashboard
+            </a>
+
+            <a href="{{ route('courses.create') }}"
+               class="btn text-white"
+               style="background:#db2777;">
+                + Tambah Kursus
+            </a>
+        </div>
     </div>
 
     {{-- NOTIFIKASI --}}
     @if(session('success'))
-        <div class="alert alert-success">
+        <div class="alert alert-success rounded-3">
             {{ session('success') }}
         </div>
     @endif
 
     {{-- TABEL KURSUS --}}
     <div class="card border-0 shadow-sm rounded-4">
+
         <div class="card-header border-0 py-3"
              style="background:#fdf2f8;">
             <h5 class="mb-0 fw-bold" style="color:#be185d;">
@@ -61,7 +69,7 @@
                 <tbody>
                     @forelse($courses as $course)
                         <tr>
-                            <td>{{ $loop->iteration }}</td>
+                            <td>{{ $courses->firstItem() + $loop->index }}</td>
 
                             <td>
                                 <span class="fw-semibold">
@@ -94,24 +102,35 @@
                                           style="background:#dcfce7;color:#166534;">
                                         Dibuka
                                     </span>
-                                @else
+                                @elseif($course->status === 'closed')
                                     <span class="badge rounded-pill"
                                           style="background:#fee2e2;color:#991b1b;">
                                         Ditutup
+                                    </span>
+                                @else
+                                    <span class="badge rounded-pill"
+                                          style="background:#fef3c7;color:#92400e;">
+                                        Draft
                                     </span>
                                 @endif
                             </td>
 
                             <td>
-                                <div class="d-flex gap-2">
+                                <div class="d-flex flex-wrap gap-2">
 
-                                    {{-- EDIT: ADMIN DAN OPERATOR --}}
+                                    {{-- DETAIL --}}
+                                    <a href="{{ route('courses.show', $course->id) }}"
+                                       class="btn btn-sm btn-info text-white">
+                                        Detail
+                                    </a>
+
+                                    {{-- EDIT --}}
                                     <a href="{{ route('courses.edit', $course->id) }}"
                                        class="btn btn-sm btn-warning">
                                         Edit
                                     </a>
 
-                                    {{-- HAPUS: KHUSUS ADMIN --}}
+                                    {{-- HAPUS KHUSUS ADMIN --}}
                                     @if(auth()->check() && auth()->user()->role === 'admin')
                                         <form action="{{ route('courses.destroy', $course->id) }}"
                                               method="POST"
@@ -142,6 +161,14 @@
 
             </table>
         </div>
+
+        {{-- PAGINATION --}}
+        @if($courses->hasPages())
+            <div class="card-body">
+                {{ $courses->links() }}
+            </div>
+        @endif
+
     </div>
 
 </div>

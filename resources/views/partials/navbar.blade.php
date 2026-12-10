@@ -28,6 +28,12 @@
 
                 <a class="nav-link" href="{{ route('enrollments.create') }}">Pendaftaran</a>
 
+                @auth
+                    <a class="nav-link" href="{{ route('dashboard') }}">
+                        Dashboard
+                    </a>
+                @endauth
+
                 <a class="nav-link" href="{{ route('profile') }}">Profil</a>
 
                 @guest
