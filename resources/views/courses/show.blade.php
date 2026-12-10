@@ -26,7 +26,24 @@
     <div class="card shadow-sm border-0 rounded-4">
         <div class="card-body p-4">
 
-            <h3 class="mb-4">{{ $course->name }}</h3>
+            <div class="d-flex align-items-center gap-3 mb-4">
+                @if ($course->icon)
+                    <img src="{{ asset('storage/' . $course->icon) }}"
+                         alt="Ikon Kursus"
+                         style="width: 75px; height: 75px; object-fit: contain;">
+                @endif
+
+                <h3 class="mb-0">{{ $course->name }}</h3>
+            </div>
+
+            @if ($course->cover)
+                <div class="mb-4">
+                    <img src="{{ asset('storage/' . $course->cover) }}"
+                         alt="Cover Kursus"
+                         class="img-fluid rounded-4"
+                         style="width: 100%; max-height: 350px; object-fit: cover;">
+                </div>
+            @endif
 
             <table class="table">
                 <tr>
@@ -59,8 +76,18 @@
                 </tr>
             </table>
 
+            @if ($course->video)
+                <div class="mt-4">
+                    <h5 class="mb-3">Video Materi Kursus</h5>
+                    <video controls class="w-100 rounded-3" style="max-height: 400px;">
+                        <source src="{{ asset('storage/' . $course->video) }}">
+                        Browser tidak mendukung pemutar video.
+                    </video>
+                </div>
+            @endif
+
             <a href="{{ route('courses.edit', $course) }}"
-               class="btn btn-warning mt-3">
+               class="btn btn-warning mt-4">
                 Edit Kursus
             </a>
 

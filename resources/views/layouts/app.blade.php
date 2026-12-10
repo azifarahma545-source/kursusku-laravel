@@ -25,8 +25,10 @@
     <footer class="site-footer">
         <strong>KursusKu ♡</strong>
         <p class="mb-1">Belajar dengan semangat, raih masa depan.</p>
-        <small>© {{ date('Y') }} KursusKu</small>
+        <small>©️ {{ date('Y') }} KursusKu</small>
     </footer>
+
+    @stack('scripts')
 
 </body>
 </html>

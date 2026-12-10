@@ -10,28 +10,28 @@ use Illuminate\Http\Request;
 class CourseController extends Controller
 {
     public function index(Request $request)
-{
-    $search = trim((string) $request->query('q'));
-    $status = trim((string) $request->query('status'));
+    {
+        $search = trim((string) $request->query('q'));
+        $status = trim((string) $request->query('status'));
 
-    $allowedStatuses = ['open', 'closed', 'draft'];
+        $allowedStatuses = ['open', 'closed', 'draft'];
 
-    $courses = Course::query()
-        ->when($search !== '', function ($query) use ($search) {
-            $query->where(function ($q) use ($search) {
-                $q->where('code', 'like', "%{$search}%")
-                  ->orWhere('name', 'like', "%{$search}%");
-            });
-        })
-        ->when(in_array($status, $allowedStatuses, true), function ($query) use ($status) {
-            $query->where('status', $status);
-        })
-        ->orderBy('name')
-        ->paginate(10)
-        ->withQueryString();
+        $courses = Course::query()
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('code', 'like', "%{$search}%")
+                      ->orWhere('name', 'like', "%{$search}%");
+                });
+            })
+            ->when(in_array($status, $allowedStatuses, true), function ($query) use ($status) {
+                $query->where('status', $status);
+            })
+            ->orderBy('name')
+            ->paginate(10)
+            ->withQueryString();
 
-    return view('courses.index', compact('courses', 'search', 'status'));
-}
+        return view('courses.index', compact('courses', 'search', 'status'));
+    }
 
     public function create()
     {
@@ -40,7 +40,27 @@ class CourseController extends Controller
 
     public function store(StoreCourseRequest $request)
     {
-        Course::create($request->validated());
+        $data = $request->validated();
+
+        $request->validate([
+            'cover' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
+            'icon' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'video' => 'nullable|file|mimes:mp4,mov,avi,webm|max:51200',
+        ]);
+
+        if ($request->hasFile('cover')) {
+            $data['cover'] = $request->file('cover')->store('courses/covers', 'public');
+        }
+
+        if ($request->hasFile('icon')) {
+            $data['icon'] = $request->file('icon')->store('courses/icons', 'public');
+        }
+
+        if ($request->hasFile('video')) {
+            $data['video'] = $request->file('video')->store('courses/videos', 'public');
+        }
+
+        Course::create($data);
 
         return to_route('courses.index')
             ->with('success', 'Kursus berhasil ditambahkan.');
@@ -58,7 +78,27 @@ class CourseController extends Controller
 
     public function update(UpdateCourseRequest $request, Course $course)
     {
-        $course->update($request->validated());
+        $data = $request->validated();
+
+        $request->validate([
+            'cover' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
+            'icon' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'video' => 'nullable|file|mimes:mp4,mov,avi,webm|max:51200',
+        ]);
+
+        if ($request->hasFile('cover')) {
+            $data['cover'] = $request->file('cover')->store('courses/covers', 'public');
+        }
+
+        if ($request->hasFile('icon')) {
+            $data['icon'] = $request->file('icon')->store('courses/icons', 'public');
+        }
+
+        if ($request->hasFile('video')) {
+            $data['video'] = $request->file('video')->store('courses/videos', 'public');
+        }
+
+        $course->update($data);
 
         return to_route('courses.show', $course)
             ->with('success', 'Kursus berhasil diperbarui.');

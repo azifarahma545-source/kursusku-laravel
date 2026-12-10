@@ -16,6 +16,9 @@ class Course extends Model
         'quota',
         'start_date',
         'status',
+        'cover',
+        'icon',
+        'video',
     ];
 
     protected function casts(): array
